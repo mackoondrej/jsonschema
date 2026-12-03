@@ -213,6 +213,20 @@ fn named_target_base<F: Json>(
         .expect("A named target lives in its resolver's resource"))
 }
 
+/// Location a reference compiles its target `resolved` at, the same from every reference to it.
+pub(crate) fn target_base<F: Json>(
+    ctx: &compiler::Context<F>,
+    reference: &str,
+    resolved: &Resolved<'_>,
+) -> Result<Location, referencing::Error> {
+    let (alias, base) = ctx.ref_target(reference, extract_ref_target_base)?;
+    if is_named(&alias) {
+        named_target_base(ctx, resolved)
+    } else {
+        Ok(base)
+    }
+}
+
 /// Length of the `pointer` prefix leading to the innermost `$id` subschema it passes through.
 ///
 /// Zero when the pointer stays in the resource `alias` names.

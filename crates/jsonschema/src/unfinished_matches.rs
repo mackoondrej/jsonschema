@@ -585,6 +585,23 @@ mod tests {
         "unevaluatedProperties"
     )]
     #[test_case(
+        &json!({
+            "$defs": {"target": {"patternProperties": {MATCHES: true}}},
+            "properties": {
+                "o": {"$ref": "#/$defs/target", "unevaluatedProperties": false},
+                "q": {"$ref": "#/$defs/target", "unevaluatedProperties": false}
+            }
+        }),
+        &json!({"q": {"abc": 1}}),
+        (
+            "/$defs/target/patternProperties/(?<=ab)c",
+            "/$defs/target/patternProperties/(?<=ab)c",
+            "/q",
+            json!({"abc": 1}),
+        ) ;
+        "unevaluatedProperties through a $ref target other references share"
+    )]
+    #[test_case(
         &json!({"properties": {"a": {"not": {"not": {"pattern": MATCHES}}}, "b": {"pattern": MATCHES}}}),
         &json!({"a": "abc", "b": "abc"}),
         (
